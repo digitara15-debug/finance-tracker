@@ -1,0 +1,807 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Tracker | Personal Finance</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #17191c;
+    --panel: #292d32;
+    --panel2: #343940;
+    --border: #50565f;
+    --white: #ffffff;
+    --muted: #aeb4bc;
+    --silver: #d5d8dc;
+    --green: #d4e4db;
+    --red: #e3d3d3;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--white);
+    padding: 28px;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: linear-gradient(145deg,#f5f5f5,#777d85);
+    color: #17191c;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+header h1 {
+    font-size: 25px;
+    letter-spacing: .5px;
+}
+
+header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.month-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.month-box label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    background: #202328;
+    border: 1px solid var(--border);
+    color: white;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus, select:focus {
+    border-color: white;
+}
+
+.month-box input {
+    width: auto;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.card, .panel {
+    background: linear-gradient(145deg,#32373e,#24272c);
+    border: 1px solid #464c54;
+    border-radius: 13px;
+    box-shadow: 0 8px 25px #00000025;
+}
+
+.card {
+    padding: 23px;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-label {
+    color: #c2c6cc;
+    font-size: 13px;
+}
+
+.card h2 {
+    margin-top: 15px;
+    font-size: 25px;
+    overflow-wrap: anywhere;
+}
+
+.card small {
+    display: block;
+    color: var(--muted);
+    margin-top: 9px;
+}
+
+.card-icon {
+    position: absolute;
+    right: 22px;
+    top: 20px;
+    font-size: 25px;
+    opacity: .65;
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.panel {
+    padding: 23px;
+}
+
+.panel-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 10px;
+}
+
+.panel-title h3 {
+    font-size: 16px;
+}
+
+.panel-title span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.chart-wrap {
+    height: 280px;
+    position: relative;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    color: #d1d4d9;
+    margin-bottom: 8px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 17px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(.9);
+}
+
+.primary {
+    background: linear-gradient(135deg,#fff,#b9bec5);
+    color: #17191c;
+    width: 100%;
+}
+
+.secondary {
+    background: #444a52;
+    color: white;
+    border: 1px solid #676d75;
+}
+
+.cancel {
+    background: transparent;
+    color: #ddd;
+    border: 1px solid #666;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.form-actions button {
+    flex: 1;
+}
+
+.history {
+    margin-top: 5px;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.toolbar input {
+    max-width: 260px;
+}
+
+.toolbar select {
+    max-width: 180px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+}
+
+th {
+    color: #bfc4ca;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+th, td {
+    text-align: left;
+    padding: 16px 12px;
+    border-bottom: 1px solid #41464e;
+    font-size: 13px;
+}
+
+td {
+    color: #f2f2f2;
+}
+
+.type {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: #41464d;
+    color: white;
+}
+
+.type.income {
+    background: #34443d;
+    color: #d4e4db;
+}
+
+.type.expense {
+    background: #493b3d;
+    color: #eadada;
+}
+
+.amount-income {
+    color: #d4e4db;
+    font-weight: bold;
+}
+
+.amount-expense {
+    color: #e3d3d3;
+    font-weight: bold;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+}
+
+.actions button {
+    padding: 7px 9px;
+    font-size: 11px;
+}
+
+.edit-btn {
+    background: #555c65;
+    color: white;
+}
+
+.delete-btn {
+    background: #4a3b3e;
+    color: white;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+}
+
+.footer {
+    text-align: center;
+    color: #777e87;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+@media(max-width:800px) {
+    body { padding: 15px; }
+    .stats { grid-template-columns: 1fr; }
+    .content { grid-template-columns: 1fr; }
+    .card h2 { font-size: 23px; }
+}
+
+@media(max-width:480px) {
+    header { align-items: flex-start; }
+    .month-box { width: 100%; }
+    .month-box input { flex: 1; }
+    .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">F</div>
+        <div>
+            <h1>FINANCE TRACKER</h1>
+            <p>Personal Financial Management System</p>
+        </div>
+    </div>
+
+    <div class="month-box">
+        <label>Periode:</label>
+        <input type="month" id="monthFilter">
+    </div>
+</header>
+
+<section class="stats">
+
+    <div class="card">
+        <div class="card-icon">◈</div>
+        <p class="card-label">TOTAL SALDO BULAN INI</p>
+        <h2 id="balance">Rp 0</h2>
+        <small>Pemasukan dikurangi pengeluaran</small>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">↗</div>
+        <p class="card-label">TOTAL PEMASUKAN</p>
+        <h2 id="income">Rp 0</h2>
+        <small>Akumulasi pemasukan bulanan</small>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">↘</div>
+        <p class="card-label">TOTAL PENGELUARAN</p>
+        <h2 id="expense">Rp 0</h2>
+        <small>Akumulasi pengeluaran bulanan</small>
+    </div>
+
+</section>
+
+<section class="content">
+
+    <div class="panel">
+        <div class="panel-title">
+            <h3>Statistik Keuangan</h3>
+            <span>Ringkasan bulanan</span>
+        </div>
+        <div class="chart-wrap">
+            <canvas id="financeChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">
+            <h3 id="formTitle">Tambah Transaksi</h3>
+            <span>Input keuangan</span>
+        </div>
+
+        <form id="transactionForm">
+
+            <div class="form-group">
+                <label>Nama Transaksi</label>
+                <input type="text" id="description"
+                    placeholder="Contoh: Gaji bulanan" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nominal (Rp)</label>
+                    <input type="number" id="amount"
+                        placeholder="1000000" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Jenis Transaksi</label>
+                    <select id="type">
+                        <option value="income">Pemasukan</option>
+                        <option value="expense">Pengeluaran</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Kategori</label>
+                <select id="category">
+                    <option value="Gaji">Gaji</option>
+                    <option value="Bisnis">Bisnis</option>
+                    <option value="Investasi">Investasi</option>
+                    <option value="Makanan">Makanan</option>
+                    <option value="Transportasi">Transportasi</option>
+                    <option value="Belanja">Belanja</option>
+                    <option value="Tagihan">Tagihan</option>
+                    <option value="Hiburan">Hiburan</option>
+                    <option value="Pendidikan">Pendidikan</option>
+                    <option value="Kesehatan">Kesehatan</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Tanggal Transaksi</label>
+                <input type="date" id="date" required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary" id="saveBtn">
+                    + Simpan Transaksi
+                </button>
+                <button type="button" class="cancel"
+                    id="cancelBtn" style="display:none"
+                    onclick="cancelEdit()">Batal</button>
+            </div>
+
+        </form>
+    </div>
+
+</section>
+
+<section class="panel history">
+
+    <div class="panel-title">
+        <h3>Riwayat Transaksi</h3>
+        <span id="totalTransactions">0 transaksi</span>
+    </div>
+
+    <div class="toolbar">
+        <input type="text" id="search"
+            placeholder="Cari transaksi...">
+
+        <select id="typeFilter">
+            <option value="all">Semua jenis</option>
+            <option value="income">Pemasukan</option>
+            <option value="expense">Pengeluaran</option>
+        </select>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Transaksi</th>
+                    <th>Kategori</th>
+                    <th>Jenis</th>
+                    <th>Nominal</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="transactionList"></tbody>
+        </table>
+    </div>
+
+</section>
+
+<div class="footer">
+    FINANCE TRACKER © 2026 | PERSONAL FINANCIAL MANAGEMENT
+</div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let transactions = JSON.parse(
+    localStorage.getItem("financeData") || "[]"
+);
+
+let editingId = null;
+
+const today = new Date();
+const localDate = [
+    today.getFullYear(),
+    String(today.getMonth()+1).padStart(2,"0"),
+    String(today.getDate()).padStart(2,"0")
+].join("-");
+
+$("monthFilter").value = localDate.slice(0,7);
+$("date").value = localDate;
+
+function rupiah(value) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    }).format(value);
+}
+
+function saveData() {
+    localStorage.setItem(
+        "financeData",
+        JSON.stringify(transactions)
+    );
+}
+
+function getMonthData() {
+    return transactions.filter(item =>
+        item.date.startsWith($("monthFilter").value)
+    );
+}
+
+let chart;
+
+function updateChart(income, expense) {
+    if(chart) chart.destroy();
+
+    chart = new Chart($("financeChart"), {
+        type: "bar",
+        data: {
+            labels: ["Pemasukan", "Pengeluaran"],
+            datasets: [{
+                data: [income, expense],
+                backgroundColor: ["#d5d8dc","#777e87"],
+                borderColor: ["#ffffff","#aeb4bc"],
+                borderWidth: 1,
+                borderRadius: 8,
+                barThickness: 65
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {display:false},
+                tooltip: {
+                    callbacks: {
+                        label: context => rupiah(context.raw)
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero:true,
+                    ticks: {
+                        color:"#c3c7cd",
+                        callback: value =>
+                            "Rp " + value.toLocaleString("id-ID")
+                    },
+                    grid: {color:"#41464e"}
+                },
+                x: {
+                    ticks: {color:"#ffffff"},
+                    grid: {display:false}
+                }
+            }
+        }
+    });
+}
+
+function render() {
+    const data = getMonthData();
+
+    const income = data
+        .filter(x => x.type === "income")
+        .reduce((sum,x) => sum+x.amount,0);
+
+    const expense = data
+        .filter(x => x.type === "expense")
+        .reduce((sum,x) => sum+x.amount,0);
+
+    $("balance").textContent = rupiah(income-expense);
+    $("income").textContent = rupiah(income);
+    $("expense").textContent = rupiah(expense);
+
+    updateChart(income,expense);
+
+    const search = $("search").value.toLowerCase();
+    const type = $("typeFilter").value;
+
+    const filtered = data
+        .filter(x =>
+            x.description.toLowerCase().includes(search) ||
+            x.category.toLowerCase().includes(search)
+        )
+        .filter(x => type === "all" || x.type === type)
+        .sort((a,b) => b.date.localeCompare(a.date));
+
+    $("totalTransactions").textContent =
+        filtered.length + " transaksi";
+
+    const list = $("transactionList");
+    list.innerHTML = "";
+
+    if(filtered.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 6;
+        cell.className = "empty";
+        cell.textContent = "Belum ada transaksi.";
+        row.appendChild(cell);
+        list.appendChild(row);
+        return;
+    }
+
+    filtered.forEach(item => {
+        const row = document.createElement("tr");
+
+        function addCell(value, className="") {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            if(className) cell.className = className;
+            row.appendChild(cell);
+        }
+
+        addCell(item.date);
+        addCell(item.description);
+        addCell(item.category);
+
+        const typeCell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "type " + item.type;
+        badge.textContent =
+            item.type === "income" ? "Pemasukan" : "Pengeluaran";
+        typeCell.appendChild(badge);
+        row.appendChild(typeCell);
+
+        addCell(
+            (item.type === "income" ? "+" : "-") +
+            rupiah(item.amount),
+            item.type === "income" ? "amount-income" : "amount-expense"
+        );
+
+        const actionCell = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const edit = document.createElement("button");
+        edit.className = "edit-btn";
+        edit.textContent = "Edit";
+        edit.onclick = () => editTransaction(item.id);
+
+        const del = document.createElement("button");
+        del.className = "delete-btn";
+        del.textContent = "Hapus";
+        del.onclick = () => deleteTransaction(item.id);
+
+        actions.append(edit,del);
+        actionCell.appendChild(actions);
+        row.appendChild(actionCell);
+
+        list.appendChild(row);
+    });
+}
+
+$("transactionForm").addEventListener("submit",function(e) {
+    e.preventDefault();
+
+    const amount = Number($("amount").value);
+    const date = $("date").value;
+
+    if(!Number.isFinite(amount) || amount <= 0 || !date) {
+        alert("Mohon masukkan data transaksi yang valid.");
+        return;
+    }
+
+    const transaction = {
+        id: editingId || (
+            Date.now().toString() + Math.random().toString(36).slice(2)
+        ),
+        description: $("description").value.trim(),
+        amount: amount,
+        type: $("type").value,
+        category: $("category").value,
+        date: date
+    };
+
+    if(!transaction.description) {
+        alert("Nama transaksi harus diisi.");
+        return;
+    }
+
+    if(editingId) {
+        transactions = transactions.map(x =>
+            x.id === editingId ? transaction : x
+        );
+    } else {
+        transactions.push(transaction);
+    }
+
+    saveData();
+
+    $("monthFilter").value = date.slice(0,7);
+    resetForm();
+    render();
+});
+
+function editTransaction(id) {
+    const item = transactions.find(x => x.id === id);
+    if(!item) return;
+
+    editingId = id;
+
+    $("description").value = item.description;
+    $("amount").value = item.amount;
+    $("type").value = item.type;
+    $("category").value = item.category;
+    $("date").value = item.date;
+
+    $("formTitle").textContent = "Edit Transaksi";
+    $("saveBtn").textContent = "Simpan Perubahan";
+    $("cancelBtn").style.display = "block";
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetForm() {
+    editingId = null;
+    $("transactionForm").reset();
+    $("date").value = localDate;
+    $("formTitle").textContent = "Tambah Transaksi";
+    $("saveBtn").textContent = "+ Simpan Transaksi";
+    $("cancelBtn").style.display = "none";
+}
+
+function cancelEdit() {
+    resetForm();
+}
+
+function deleteTransaction(id) {
+    if(!confirm("Apakah kamu yakin ingin menghapus transaksi ini?"))
+        return;
+
+    transactions = transactions.filter(x => x.id !== id);
+    saveData();
+    render();
+}
+
+$("monthFilter").addEventListener("change",render);
+$("search").addEventListener("input",render);
+$("typeFilter").addEventListener("change",render);
+
+render();
+</script>
+</body>
+</html>
